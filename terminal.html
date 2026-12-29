@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1e2228">
+<title>MikroTik MTCNA Virtual Lab Terminal (R1 • R2 • PC1 • PC2 • PC3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-sans: 'Inter', 'Noto Sans Myanmar', 'Pyidaungsu', 'Myanmar Text', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --bg: #1a1d22;
+    --bg-panel: #22262e;
+    --bg-elev: #292e38;
+    --bg-term: #0f1216;
+    --border: #363c48;
+    --border-soft: #2c323c;
+    --text: #e2e6ed;
+    --text-muted: #98a2b3;
+    --text-faint: #6f7a8c;
+    --mt-blue: #4f9cf9;
+    --mt-teal: #38bdf8;
+    --mt-green: #4ade80;
+    --mt-amber: #fbbf24;
+    --mt-red: #f87171;
+    --mt-purple: #c084fc;
+    --mt-accent: #527a9d;
+    --winbox-bar: #2d323b;
+    --radius: 10px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    height: 100vh;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* ===== WinBox-Style Top Chrome ===== */
+  .topbar {
+    height: 48px;
+    background: var(--winbox-bar);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    gap: 8px;
+    flex-shrink: 0;
+    z-index: 30;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand-logo {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #3b6998, #1e3a5f);
+    border: 1px solid #527a9d;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 11px; font-weight: 700; color: #f8fafc;
+    flex-shrink: 0;
+  }
+  .brand-text {
+    min-width: 0;
+    line-height: 1.2;
+  }
+  .brand-title {
+    font-size: 13.5px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 10.5px; color: var(--text-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .top-actions {
+    display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+  }
+  .tb-btn {
+    height: 32px;
+    padding: 0 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text);
+    font-size: 11.5px; font-weight: 600;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .tb-btn:hover { background: #343a46; border-color: #5a6678; }
+  .tb-btn.active { background: #2c4a6b; border-color: var(--mt-blue); color: #fff; }
+  .tb-btn svg { width: 14px; height: 14px; }
+
+  /* ===== Device Switcher Bar ===== */
+  .dev-bar {
+    height: 42px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 10px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+  }
+  .dev-tab {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 7px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg);
+    color: var(--text-muted);
+    font-size: 12px; font-weight: 600;
+    font-family: var(--font-mono);
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.14s ease;
+  }
+  .dev-tab:hover { color: var(--text); border-color: var(--border); }
+  .dev-tab.active {
+    background: var(--bg-term);
+    color: #fff;
+    border-color: var(--mt-blue);
+    box-shadow: inset 0 -2px 0 var(--mt-blue);
+  }
+  .dev-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--mt-green);
+    flex-shrink: 0;
+  }
+  .dev-dot.pc { background: var(--mt-teal); }
+
+  /* ===== Main Workspace Layout ===== */
+  .workspace {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .center-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* ===== Collapsible SVG Topology Map ===== */
+  .topo-panel {
+    background: #16191e;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    transition: max-height 0.25s ease, opacity 0.2s ease;
+    max-height: 220px;
+    overflow: hidden;
+  }
+  .topo-panel.collapsed {
+    max-height: 0;
+    border-bottom: none;
+    opacity: 0;
+  }
+  .topo-svg-wrap {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 6px 8px 4px;
+  }
+  .topo-svg-wrap svg {
+    width: 100%;
+    height: auto;
+    max-height: 196px;
+    display: block;
+  }
+  .topo-node { cursor: pointer; }
+  .topo-node:hover rect, .topo-node:hover circle { filter: brightness(1.18); }
+  .link-pulse {
+    stroke-dasharray: 6 6;
+    animation: dash 0.6s linear infinite;
+  }
+  @keyframes dash { to { stroke-dashoffset: -12; } }
+
+  /* ===== Terminal Screen ===== */
+  .term-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-term);
+    min-height: 0;
+    position: relative;
+  }
+  .term-output {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 12.8px;
+    line-height: 1.52;
+    color: #d7dde8;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .term-line { margin: 0 0 1px; }
+  .t-prompt { color: var(--mt-green); font-weight: 600; }
+  .t-pc-prompt { color: var(--mt-teal); font-weight: 600; }
+  .t-cmd { color: #f8fafc; }
+  .t-banner { color: var(--mt-blue); }
+  .t-comment { color: #7f8ea3; }
+  .t-ok { color: var(--mt-green); }
+  .t-err { color: var(--mt-red); }
+  .t-warn { color: var(--mt-amber); }
+  .t-info { color: var(--mt-teal); }
+  .t-hdr { color: #93c5fd; font-weight: 600; }
+  .t-flag { color: var(--mt-amber); font-weight: 600; }
+
+  /* Quick Key Bar (Mobile Friendly) */
+  .quick-keys {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 8px;
+    background: #171b22;
+    border-top: 1px solid #262c36;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+  }
+  .qk {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: 1px solid #303744;
+    background: #212630;
+    color: #cbd5e1;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .qk:active { background: #334155; color: #fff; }
+
+  /* Terminal Input Row */
+  .term-input-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    background: #14181e;
+    border-top: 1px solid #2b323e;
+    flex-shrink: 0;
+  }
+  .term-prompt-label {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--mt-green);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .term-prompt-label.pc { color: var(--mt-teal); }
+  .term-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #f8fafc;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    caret-color: var(--mt-green);
+    padding: 4px 0;
+  }
+  .term-send {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 7px;
+    border: 1px solid #3b6998;
+    background: #2c4a6b;
+    color: #fff;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .term-send:active { background: #3b6998; }
+
+  /* ===== Slide-Out Lab & WinBox Drawer ===== */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 40;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .side-drawer {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: min(350px, 90vw);
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border);
+    box-shadow: -8px 0 32px rgba(0,0,0,0.45);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(102%);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .side-drawer.open { transform: translateX(0); }
+
+  @media (min-width: 1024px) {
+    .side-drawer {
+      position: static;
+      transform: none;
+      width: 340px;
+      box-shadow: none;
+      flex-shrink: 0;
+    }
+    .side-drawer.desktop-hidden { display: none; }
+    .drawer-backdrop { display: none !important; }
+  }
+
+  .drawer-head {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--winbox-bar);
+  }
+  .drawer-tabs {
+    display: flex; gap: 4px;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border-soft);
+    background: var(--bg);
+  }
+  .d-tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px; font-weight: 600;
+    padding: 7px 6px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .d-tab.active { background: var(--bg-elev); color: #fff; border: 1px solid var(--border); }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 12px 20px;
+  }
+
+  /* Lab Cards inside Drawer */
+  .lab-box {
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+  }
+  .lab-box-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .lab-badge {
+    font-size: 10.5px; font-weight: 700;
+    padding: 2px 7px; border-radius: 99px;
+    background: #283a4e; color: var(--mt-teal);
+  }
+  .lab-title {
+    font-size: 13px; font-weight: 700; color: var(--text);
+    margin-bottom: 3px;
+  }
+  .lab-desc {
+    font-size: 11.8px; color: var(--text-muted);
+    line-height: 1.5; margin-bottom: 8px;
+  }
+  .cmd-step {
+    background: var(--bg-term);
+    border: 1px solid #2b323e;
+    border-radius: 7px;
+    padding: 7px 8px;
+    margin-bottom: 6px;
+  }
+  .cmd-step-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 6px; margin-bottom: 3px;
+  }
+  .cmd-dev {
+    font-size: 10px; font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--mt-amber);
+  }
+  .cmd-dev.pc { color: var(--mt-teal); }
+  .cmd-actions { display: flex; gap: 4px; }
+  .mini-btn {
+    font-size: 10.5px; font-weight: 600;
+    padding: 3px 7px; border-radius: 5px;
+    border: 1px solid #3c4657;
+    background: #232a36; color: #dbe3ee;
+    cursor: pointer;
+  }
+  .mini-btn.run {
+    background: #1f5c3f; border-color: #2c8058; color: #eafff3;
+  }
+  .mini-btn:active { transform: scale(0.95); }
+  .cmd-code {
+    font-family: var(--font-mono);
+    font-size: 11.2px;
+    color: #d7e3f4;
+    line-height: 1.45;
+    word-break: break-all;
+  }
+
+  /* Inspector Tables */
+  .insp-sec { margin-bottom: 14px; }
+  .insp-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--mt-teal);
+    margin-bottom: 6px;
+  }
+  .insp-table {
+    width: 100%; border-collapse: collapse;
+    font-family: var(--font-mono); font-size: 11px;
+    background: var(--bg-term);
+    border: 1px solid var(--border-soft);
+    border-radius: 7px; overflow: hidden;
+  }
+  .insp-table th, .insp-table td {
+    padding: 6px 7px; text-align: left;
+    border-bottom: 1px solid #222833;
+    word-break: break-word;
+  }
+  .insp-table th { color: var(--text-muted); font-weight: 600; background: #161a21; }
+  .insp-empty { font-size: 11.5px; color: var(--text-faint); padding: 6px 0; }
+
+  .toast {
+    position: fixed;
+    bottom: 64px; left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: #2c4a6b; color: #fff;
+    padding: 7px 14px; border-radius: 99px;
+    font-size: 12px; font-weight: 600;
+    opacity: 0; pointer-events: none;
+    transition: all 0.2s ease; z-index: 80;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .confirm-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 8px 10px;
+    background: #3d1f24; border: 1px solid #7f2d38;
+    border-radius: 8px; font-size: 12px; color: #fecaca;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Top WinBox-Style Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">ROS</div>
+      <div class="brand-text">
+        <div class="brand-title">MikroTik Virtual Lab Terminal</div>
+        <div class="brand-sub">RouterOS v7.16 • MTCNA Book Lab Plan</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="tb-btn active" id="topoToggleBtn" title="Toggle Topology">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v4m0 0l-5 4m5-4l5 4"/></svg>
+        <span>Map</span>
+      </button>
+      <button class="tb-btn" id="drawerToggleBtn" title="Labs &amp; Status Drawer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        <span>Labs</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Device Switcher Tabs -->
+  <nav class="dev-bar" aria-label="Virtual Devices">
+    <button class="dev-tab active" data-dev="R1"><span class="dev-dot"></span>R1 (CHR)</button>
+    <button class="dev-tab" data-dev="R2"><span class="dev-dot"></span>R2 (CHR)</button>
+    <button class="dev-tab" data-dev="PC1"><span class="dev-dot pc"></span>PC1 (VPCS)</button>
+    <button class="dev-tab" data-dev="PC2"><span class="dev-dot pc"></span>PC2 (VPCS)</button>
+    <button class="dev-tab" data-dev="PC3"><span class="dev-dot pc"></span>PC3 (VPCS)</button>
+  </nav>
+
+  <!-- Workspace -->
+  <div class="workspace">
+    <div class="center-col">
+
+      <!-- Interactive SVG Topology matching the MTCNA Book Lab Plan -->
+      <section class="topo-panel" id="topoPanel">
+        <div class="topo-svg-wrap">
+          <svg viewBox="0 0 720 185" xmlns="http://www.w3.org/2000/svg" id="topoSvg">
+            <!-- Links -->
+            <line id="lnk-wan" x1="88" y1="54" x2="215" y2="82" stroke="#475569" stroke-width="2.5"/>
+            <line id="lnk-pc1" x1="215" y1="98" x2="108" y2="146" stroke="#475569" stroke-width="2.5"/>
+            <line id="lnk-pc2" x1="255" y1="106" x2="255" y2="146" stroke="#475569" stroke-width="2.5"/>
+            <line id="lnk-r1r2" x1="295" y1="88" x2="455" y2="88" stroke="#475569" stroke-width="2.5"/>
+            <line id="lnk-pc3" x1="535" y1="88" x2="625" y2="88" stroke="#475569" stroke-width="2.5"/>
+
+            <!-- Link Labels -->
+            <text x="148" y="56" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">ether1 (WAN)</text>
+            <text x="135" y="116" fill="#94a3b8" font-size="9.5" font-family="monospace" text-anchor="middle">ether2</text>
+            <text x="278" y="130" fill="#94a3b8" font-size="9.5" font-family="monospace">ether3</text>
+            <text x="375" y="79" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">ether4 ↔ ether1</text>
+            <text id="lbl-r1r2-sub" x="375" y="103" fill="#64748b" font-size="9.5" font-family="monospace" text-anchor="middle">10.10.10.0/30</text>
+            <text x="580" y="79" fill="#94a3b8" font-size="9.5" font-family="monospace" text-anchor="middle">ether2</text>
+
+            <!-- ISP Cloud -->
+            <g id="node-ISP">
+              <ellipse cx="62" cy="52" rx="44" ry="24" fill="#1e293b" stroke="#64748b" stroke-width="1.8"/>
+              <text x="62" y="49" fill="#e2e8f0" font-size="11" font-weight="700" font-family="sans-serif" text-anchor="middle">ISP / Cloud</text>
+              <text x="62" y="63" fill="#94a3b8" font-size="9.5" font-family="monospace" text-anchor="middle">8.8.8.8</text>
+            </g>
+
+            <!-- R1 Node -->
+            <g class="topo-node" data-select="R1">
+              <rect id="rect-R1" x="210" y="60" width="90" height="54" rx="10" fill="#243447" stroke="#4f9cf9" stroke-width="2.2"/>
+              <text x="255" y="81" fill="#f8fafc" font-size="13" font-weight="700" font-family="monospace" text-anchor="middle">R1</text>
+              <text id="lbl-R1-ip" x="255" y="96" fill="#7dd3fc" font-size="9.5" font-family="monospace" text-anchor="middle">192.168.10.1</text>
+              <text id="lbl-R1-br" x="255" y="108" fill="#fbbf24" font-size="8.5" font-family="monospace" text-anchor="middle">RouterOS v7</text>
+            </g>
+
+            <!-- R2 Node -->
+            <g class="topo-node" data-select="R2">
+              <rect id="rect-R2" x="452" y="60" width="88" height="54" rx="10" fill="#1f2937" stroke="#64748b" stroke-width="1.8"/>
+              <text x="496" y="81" fill="#f8fafc" font-size="13" font-weight="700" font-family="monospace" text-anchor="middle">R2</text>
+              <text id="lbl-R2-ip" x="496" y="96" fill="#94a3b8" font-size="9.5" font-family="monospace" text-anchor="middle">no IP</text>
+              <text x="496" y="108" fill="#64748b" font-size="8.5" font-family="monospace" text-anchor="middle">RouterOS v7</text>
+            </g>
+
+            <!-- PC1 Node -->
+            <g class="topo-node" data-select="PC1">
+              <rect id="rect-PC1" x="48" y="136" width="96" height="42" rx="8" fill="#1b2630" stroke="#38bdf8" stroke-width="1.6"/>
+              <text x="96" y="154" fill="#e0f2fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">PC1</text>
+              <text id="lbl-PC1-ip" x="96" y="169" fill="#7dd3fc" font-size="9.5" font-family="monospace" text-anchor="middle">192.168.10.10</text>
+            </g>
+
+            <!-- PC2 Node -->
+            <g class="topo-node" data-select="PC2">
+              <rect id="rect-PC2" x="207" y="136" width="96" height="42" rx="8" fill="#1b2630" stroke="#38bdf8" stroke-width="1.6"/>
+              <text x="255" y="154" fill="#e0f2fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">PC2</text>
+              <text id="lbl-PC2-ip" x="255" y="169" fill="#7dd3fc" font-size="9.5" font-family="monospace" text-anchor="middle">192.168.40.10</text>
+            </g>
+
+            <!-- PC3 Node -->
+            <g class="topo-node" data-select="PC3">
+              <rect id="rect-PC3" x="614" y="67" width="96" height="42" rx="8" fill="#1b2630" stroke="#64748b" stroke-width="1.6"/>
+              <text x="662" y="85" fill="#e0f2fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">PC3</text>
+              <text id="lbl-PC3-ip" x="662" y="100" fill="#94a3b8" font-size="9.5" font-family="monospace" text-anchor="middle">192.168.20.10</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Terminal Viewport -->
+      <section class="term-wrap" id="termWrap">
+        <div class="term-output" id="termOutput"></div>
+
+        <!-- Mobile Quick Key Bar -->
+        <div class="quick-keys" id="quickKeys">
+          <button class="qk" data-qk="/ip ">/ip</button>
+          <button class="qk" data-qk="/interface ">/interface</button>
+          <button class="qk" data-qk="print">print</button>
+          <button class="qk" data-qk="add ">add</button>
+          <button class="qk" data-qk="ping ">ping</button>
+          <button class="qk" data-qk="tab">Tab</button>
+          <button class="qk" data-qk="up">↑</button>
+          <button class="qk" data-qk="down">↓</button>
+          <button class="qk" data-qk="help">help</button>
+          <button class="qk" data-qk="clear">clear</button>
+        </div>
+
+        <!-- Input Bar -->
+        <form class="term-input-row" id="termForm" autocomplete="off">
+          <span class="term-prompt-label" id="promptLabel">[admin@R1] &gt;</span>
+          <input type="text" class="term-input" id="termInput" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Command ရိုက်ထည့်ပါ (help / Tab)...">
+          <button type="submit" class="term-send">Run</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Drawer Backdrop (Mobile) -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <!-- Slide-out Guided Labs & WinBox Live Inspector Drawer -->
+    <aside class="side-drawer" id="sideDrawer">
+      <div class="drawer-head">
+        <strong style="font-size:13px;">Lab Guide &amp; Status</strong>
+        <button class="tb-btn" id="drawerCloseBtn" style="padding:0 8px;height:28px;">✕</button>
+      </div>
+      <div class="drawer-tabs">
+        <button class="d-tab active" data-dtab="labs">Labs (1–13)</button>
+        <button class="d-tab" data-dtab="status">WinBox Status</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  // ===== Initial Lab State matching Nikoye Net Academy MTCNA Book Lab Plan =====
+  function freshState() {
+    return {
+      activeDev: 'R1',
+      routers: {
+        R1: {
+          identity: 'R1',
+          user: 'admin',
+          users: [{ name: 'admin', group: 'full', disabled: false }],
+          services: { telnet: true, ftp: true, www: true, ssh: true, 'www-ssl': false, api: true, winbox: true, 'api-ssl': true },
+          interfaces: [
+            { name: 'ether1', type: 'ether', mac: '50:00:00:01:00:01', running: true, disabled: false, comment: 'WAN (ISP)' },
+            { name: 'ether2', type: 'ether', mac: '50:00:00:01:00:02', running: true, disabled: false, comment: 'LAN (PC1)' },
+            { name: 'ether3', type: 'ether', mac: '50:00:00:01:00:03', running: true, disabled: false, comment: 'LAN2 (PC2)' },
+            { name: 'ether4', type: 'ether', mac: '50:00:00:01:00:04', running: true, disabled: false, comment: 'R1-R2 Link' }
+          ],
+          bridges: [],
+          bridgePorts: [],
+          addresses: [
+            { address: '192.168.10.1/24', interface: 'ether2' },
+            { address: '192.168.40.1/24', interface: 'ether3' }
+          ],
+          dhcpClients: [
+            { interface: 'ether1', disabled: false, status: 'bound', ip: '10.0.2.15/24', gateway: '10.0.2.2', dns: '8.8.8.8,8.8.4.4' }
+          ],
+          pools: [],
+          dhcpServers: [],
+          dhcpNetworks: [],
+          dhcpLeases: [],
+          dns: { servers: '8.8.8.8,8.8.4.4', allowRemote: false },
+          routes: [
+            { dst: '0.0.0.0/0', gateway: '10.0.2.2', distance: 1, comment: 'ISP DHCP default' }
+          ],
+          nat: [],
+          filter: [],
+          addressLists: [],
+          queues: [],
+          wireguard: [],
+          ipv6Addresses: [],
+          ipv6Routes: [],
+          ospfInstances: [],
+          ospfAreas: [],
+          ospfTemplates: [],
+          backups: [],
+          history: [],
+          histIdx: -1,
+          logs: []
+        },
+        R2: {
+          identity: 'R2',
+          user: 'admin',
+          users: [{ name: 'admin', group: 'full', disabled: false }],
+          services: { telnet: true, ftp: true, www: true, ssh: true, 'www-ssl': false, api: true, winbox: true, 'api-ssl': true },
+          interfaces: [
+            { name: 'ether1', type: 'ether', mac: '50:00:00:02:00:01', running: true, disabled: false, comment: 'Link to R1' },
+            { name: 'ether2', type: 'ether', mac: '50:00:00:02:00:02', running: true, disabled: false, comment: 'R2 LAN (PC3)' }
+          ],
+          bridges: [],
+          bridgePorts: [],
+          addresses: [],
+          dhcpClients: [],
+          pools: [],
+          dhcpServers: [],
+          dhcpNetworks: [],
+          dhcpLeases: [],
+          dns: { servers: '8.8.8.8,8.8.4.4', allowRemote: false },
+          routes: [],
+          nat: [],
+          filter: [],
+          addressLists: [],
+          queues: [],
+          wireguard: [],
+          ipv6Addresses: [],
+          ipv6Routes: [],
+          ospfInstances: [],
+          ospfAreas: [],
+          ospfTemplates: [],
+          backups: [],
+          history: [],
+          histIdx: -1,
+          logs: []
+        }
+      },
+      pcs: {
+        PC1: { name: 'PC1', ip: '192.168.10.10', mask: '24', gw: '192.168.10.1', mac: '00:50:79:66:68:01', uplink: 'R1', uplinkIf: 'ether2', history: [], histIdx: -1, logs: [] },
+        PC2: { name: 'PC2', ip: '192.168.40.10', mask: '24', gw: '192.168.40.1', mac: '00:50:79:66:68:02', uplink: 'R1', uplinkIf: 'ether3', history: [], histIdx: -1, logs: [] },
+        PC3: { name: 'PC3', ip: '192.168.20.10', mask: '24', gw: '192.168.20.1', mac: '00:50:79:66:68:03', uplink: 'R2', uplinkIf: 'ether2', history: [], histIdx: -1, logs: [] }
+      }
+    };
+  }
+
+  let S = freshState();
+  let drawerTab = 'labs';
+  let confirmReset = false;
+
+  // ===== Guided Labs matching the MTCNA Book =====
+  const LAB_GUIDES = [
+    {
+      id: 'L1', badge: 'Lab 1', title: 'First Setup, Security & Internet NAT',
+      desc: 'R1 identity, admin security, services ပိတ်ခြင်းနှင့် NAT Masquerade ဖွင့်ပြီး PC1 ကနေ 8.8.8.8 ping စမ်းမယ်။',
+      steps: [
+        { dev: 'R1', cmd: '/system identity set name=R1' },
+        { dev: 'R1', cmd: '/ip service disable telnet,ftp,www,api,api-ssl' },
+        { dev: 'R1', cmd: '/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade' },
+        { dev: 'R1', cmd: '/ip dns set servers=8.8.8.8,8.8.4.4 allow-remote-requests=yes' },
+        { dev: 'PC1', cmd: 'ping 8.8.8.8' }
+      ]
+    },
+    {
+      id: 'L2', badge: 'Lab 2', title: 'DHCP Pool, Server & PC1 Renew',
+      desc: 'ether2 အတွက် IP pool & DHCP server ဆောက်ပြီး PC1 မှာ ip dhcp နဲ့ IP အသစ်ယူစမ်းမယ်။',
+      steps: [
+        { dev: 'R1', cmd: '/ip pool add name=lan-pool ranges=192.168.10.100-192.168.10.200' },
+        { dev: 'R1', cmd: '/ip dhcp-server add name=dhcp-lan interface=ether2 address-pool=lan-pool lease-time=1d disabled=no' },
+        { dev: 'R1', cmd: '/ip dhcp-server network add address=192.168.10.0/24 gateway=192.168.10.1 dns-server=192.168.10.1,8.8.8.8' },
+        { dev: 'PC1', cmd: 'ip dhcp' },
+        { dev: 'R1', cmd: '/ip dhcp-server lease print' }
+      ]
+    },
+    {
+      id: 'L3', badge: 'Lab 3', title: 'Bridging (ether2 + ether3)',
+      desc: 'ether2 (PC1) နဲ့ ether3 (PC2) ကို bridge-lan ထဲ ပေါင်းပြီး Layer 2 တစ်ခုတည်း လုပ်မယ်။',
+      steps: [
+        { dev: 'R1', cmd: '/interface bridge add name=bridge-lan' },
+        { dev: 'R1', cmd: '/interface bridge port add bridge=bridge-lan interface=ether2' },
+        { dev: 'R1', cmd: '/interface bridge port add bridge=bridge-lan interface=ether3' },
+        { dev: 'R1', cmd: '/ip address remove [find interface=ether2]' },
+        { dev: 'R1', cmd: '/ip address add address=192.168.10.1/24 interface=bridge-lan' },
+        { dev: 'PC2', cmd: 'ip 192.168.10.20/24 192.168.10.1' },
+        { dev: 'PC1', cmd: 'ping 192.168.10.20' }
+      ]
+    },
+    {
+      id: 'L4', badge: 'Lab 4', title: 'Static Routing (R1 ↔ R2 ↔ PC3)',
+      desc: '10.10.10.0/30 link ချိတ်ပြီး R1–R2 နှစ်ဖက်လုံး Static Route ရေးကာ PC1 → PC3 ping စမ်းမယ်။',
+      steps: [
+        { dev: 'R1', cmd: '/ip address add address=10.10.10.1/30 interface=ether4' },
+        { dev: 'R2', cmd: '/ip address add address=10.10.10.2/30 interface=ether1' },
+        { dev: 'R2', cmd: '/ip address add address=192.168.20.1/24 interface=ether2' },
+        { dev: 'R1', cmd: '/ip route add dst-address=192.168.20.0/24 gateway=10.10.10.2' },
+        { dev: 'R2', cmd: '/ip route add dst-address=192.168.10.0/24 gateway=10.10.10.1' },
+        { dev: 'PC1', cmd: 'ping 192.168.20.10' },
+        { dev: 'PC1', cmd: 'trace 192.168.20.10' }
+      ]
+    },
+    {
+      id: 'L6', badge: 'Lab 6', title: 'Firewall Filter & Blocked_IPs',
+      desc: 'input/forward rules နဲ့ Blocked_IPs address-list တည်ဆောက်ပြီး PC1 → 8.8.8.8 စစ်ဆေးမယ်။',
+      steps: [
+        { dev: 'R1', cmd: '/ip firewall address-list add list=Blocked_IPs address=203.0.113.50 comment="Test blocked IP"' },
+        { dev: 'R1', cmd: '/ip firewall filter add chain=input connection-state=invalid action=drop comment="Drop invalid"' },
+        { dev: 'R1', cmd: '/ip firewall filter add chain=input connection-state=established,related action=accept comment="Accept established"' },
+        { dev: 'R1', cmd: '/ip firewall filter add chain=forward dst-address=203.0.113.50 action=drop comment="Block test IP"' },
+        { dev: 'R1', cmd: '/ip firewall filter print' },
+        { dev: 'PC1', cmd: 'ping 203.0.113.50' }
+      ]
+    },
+    {
+      id: 'L7', badge: 'Lab 7', title: 'QoS Simple Queue',
+      desc: 'PC1 (192.168.10.10) အတွက် upload/download 5M/10M speed limit သတ်မှတ်မယ်။',
+      steps: [
+        { dev: 'R1', cmd: '/queue simple add name=Limit-PC1 target=192.168.10.10/32 max-limit=5M/10M' },
+        { dev: 'R1', cmd: '/queue simple print' }
+      ]
+    },
+    {
+      id: 'L10', badge: 'Lab 10', title: 'IPv6 Basics',
+      desc: 'R1 ether2 မှာ IPv6 global prefix 2001:db8:10::1/64 ထည့်ပြီး စစ်မယ်။',
+      steps: [
+        { dev: 'R1', cmd: '/ipv6 address add address=2001:db8:10::1/64 interface=ether2 advertise=yes' },
+        { dev: 'R1', cmd: '/ipv6 address print' }
+      ]
+    },
+    {
+      id: 'L11', badge: 'Lab 11', title: 'WireGuard VPN (R1 ↔ R2)',
+      desc: 'R1 နဲ့ R2 မှာ WireGuard interface (listen-port=13231) ဖန်တီးပြီး Tunnel IP ပေးမယ်။',
+      steps: [
+        { dev: 'R1', cmd: '/interface wireguard add name=wg-r1-r2 listen-port=13231 mtu=1420' },
+        { dev: 'R1', cmd: '/ip address add address=172.16.0.1/30 interface=wg-r1-r2' },
+        { dev: 'R2', cmd: '/interface wireguard add name=wg-r2-r1 listen-port=13231 mtu=1420' },
+        { dev: 'R2', cmd: '/ip address add address=172.16.0.2/30 interface=wg-r2-r1' },
+        { dev: 'R1', cmd: '/interface wireguard print' }
+      ]
+    },
+    {
+      id: 'L13', badge: 'Lab 13', title: 'OSPF Intro (Area 0)',
+      desc: 'R1 မှာ OSPF v2 instance နဲ့ backbone area တည်ဆောက်မယ်။',
+      steps: [
+        { dev: 'R1', cmd: '/routing ospf instance add name=ospf-v2 version=2 router-id=1.1.1.1' },
+        { dev: 'R1', cmd: '/routing ospf area add name=backbone instance=ospf-v2 area-id=0.0.0.0' },
+        { dev: 'R1', cmd: '/routing ospf interface-template add area=backbone networks=10.10.10.0/30,192.168.10.0/24' },
+        { dev: 'R1', cmd: '/routing ospf instance print' }
+      ]
+    }
+  ];
+
+  // ===== IPv4 Helpers =====
+  function ipToInt(ip) {
+    const p = String(ip || '').trim().split('.').map(Number);
+    if (p.length !== 4 || p.some(n => isNaN(n) || n < 0 || n > 255)) return null;
+    return (((p[0] << 24) >>> 0) + (p[1] << 16) + (p[2] << 8) + p[3]) >>> 0;
+  }
+  function intToIp(num) {
+    return [(num >>> 24) & 255, (num >>> 16) & 255, (num >>> 8) & 255, num & 255].join('.');
+  }
+  function parseCidr(cidr) {
+    if (!cidr || !cidr.includes('/')) return null;
+    const [ip, maskStr] = cidr.split('/');
+    const ipInt = ipToInt(ip);
+    const mask = Number(maskStr);
+    if (ipInt === null || isNaN(mask) || mask < 0 || mask > 32) return null;
+    const netMask = mask === 0 ? 0 : (0xffffffff << (32 - mask)) >>> 0;
+    return { ip, ipInt, mask, network: intToIp((ipInt & netMask) >>> 0), netInt: (ipInt & netMask) >>> 0, netMask };
+  }
+  function inSubnet(ip, cidr) {
+    const c = parseCidr(cidr);
+    const ipInt = ipToInt(ip);
+    if (!c || ipInt === null) return false;
+    return ((ipInt & c.netMask) >>> 0) === c.netInt;
+  }
+
+  function routerHasIp(r, ip) {
+    if (r.addresses.some(a => a.address.split('/')[0] === ip)) return true;
+    if (r.dhcpClients.some(c => !c.disabled && c.ip && c.ip.split('/')[0] === ip)) return true;
+    return false;
+  }
+  function routerAllAddrs(r) {
+    const list = r.addresses.map(a => ({ ...a, dynamic: false }));
+    r.dhcpClients.forEach(c => {
+      if (!c.disabled && c.ip) list.push({ address: c.ip, interface: c.interface, dynamic: true });
+    });
+    return list;
+  }
+  function getEffectiveInterface(r, ifName) {
+    const bp = r.bridgePorts.find(p => p.interface === ifName);
+    return bp ? bp.bridge : ifName;
+  }
+  function getBestRoute(r, dstIp) {
+    const candidates = [];
+    // Connected routes
+    routerAllAddrs(r).forEach(a => {
+      const c = parseCidr(a.address);
+      if (c && inSubnet(dstIp, `${c.network}/${c.mask}`)) {
+        candidates.push({ type: 'connected', dst: `${c.network}/${c.mask}`, mask: c.mask, gateway: a.interface, distance: 0 });
+      }
+    });
+    // Static routes
+    r.routes.forEach(rt => {
+      const c = parseCidr(rt.dst);
+      if (c && inSubnet(dstIp, rt.dst)) {
+        candidates.push({ type: 'static', dst: rt.dst, mask: c.mask, gateway: rt.gateway, distance: rt.distance || 1 });
+      }
+    });
+    // Default DHCP route
+    r.dhcpClients.forEach(dc => {
+      if (!dc.disabled && dc.gateway && inSubnet(dstIp, '0.0.0.0/0')) {
+        candidates.push({ type: 'dhcp', dst: '0.0.0.0/0', mask: 0, gateway: dc.gateway, distance: 1 });
+      }
+    });
+    if (!candidates.length) return null;
+    candidates.sort((a, b) => (b.mask - a.mask) || (a.distance - b.distance));
+    return candidates[0];
+  }
+  function isBlockedByFirewall(r, chain, srcIp, dstIp) {
+    for (const rule of r.filter) {
+      if (rule.disabled) continue;
+      if (rule.chain && rule.chain !== chain) continue;
+      if (rule.dstAddress && rule.dstAddress !== dstIp && !inSubnet(dstIp, rule.dstAddress)) continue;
+      if (rule.srcAddress && rule.srcAddress !== srcIp && !inSubnet(srcIp, rule.srcAddress)) continue;
+      if (rule.dstAddressList) {
+        const listed = r.addressLists.some(al => al.list === rule.dstAddressList && al.address === dstIp);
+        if (!listed) continue;
+      }
+      if (rule.action === 'drop' || rule.action === 'reject') return true;
+      if (rule.action === 'accept') return false;
+    }
+    return false;
+  }
+  function hasNatMasquerade(r, outIf) {
+    return r.nat.some(n => !n.disabled && n.chain === 'srcnat' && n.action === 'masquerade' && (!n.outInterface || n.outInterface === outIf));
+  }
+
+  // Simulated ICMP reachability (returns { ok, hops, reason })
+  function simulatePing(srcType, srcId, dstIp) {
+    if (ipToInt(dstIp) === null) return { ok: false, hops: [], reason: 'invalid IP address' };
+
+    const internetIps = ['8.8.8.8', '8.8.4.4', '1.1.1.1', '9.9.9.9'];
+    const R1 = S.routers.R1;
+    const R2 = S.routers.R2;
+
+    if (srcType === 'PC') {
+      const pc = S.pcs[srcId];
+      if (!pc.ip) return { ok: false, hops: [], reason: 'no IP configured on ' + srcId };
+      if (dstIp === pc.ip) return { ok: true, hops: [pc.ip], rtt: 1 };
+
+      // Same L2 subnet check (direct or bridged)
+      const samePc = Object.values(S.pcs).find(o => o.name !== srcId && o.ip === dstIp);
+      if (samePc && inSubnet(dstIp, `${pc.ip}/${pc.mask}`)) {
+        if (samePc.uplink === pc.uplink) {
+          const r = S.routers[pc.uplink];
+          const myEff = getEffectiveInterface(r, pc.uplinkIf);
+          const otEff = getEffectiveInterface(r, samePc.uplinkIf);
+          if (myEff === otEff) return { ok: true, hops: [dstIp], rtt: 1 };
+        }
+      }
+
+      // Otherwise needs gateway
+      const gwRouter = S.routers[pc.uplink];
+      const gwEffIf = getEffectiveInterface(gwRouter, pc.uplinkIf);
+      const gwHasIp = routerAllAddrs(gwRouter).some(a => a.interface === gwEffIf && a.address.split('/')[0] === pc.gw);
+      if (!gwHasIp) return { ok: false, hops: [], reason: `host (${pc.gw}) unreachable — gateway IP not on ${gwEffIf}` };
+      if (routerHasIp(gwRouter, dstIp)) {
+        if (isBlockedByFirewall(gwRouter, 'input', pc.ip, dstIp)) return { ok: false, hops: [pc.gw], reason: 'dropped by firewall input rule' };
+        return { ok: true, hops: [dstIp], rtt: 1 };
+      }
+      if (isBlockedByFirewall(gwRouter, 'forward', pc.ip, dstIp)) {
+        return { ok: false, hops: [pc.gw], reason: 'dropped by firewall forward rule' };
+      }
+
+      // Route from gwRouter
+      const rt = getBestRoute(gwRouter, dstIp);
+      if (!rt) return { ok: false, hops: [pc.gw], reason: 'no route to host' };
+
+      // Internet test from PC1/PC2/PC3
+      if (internetIps.includes(dstIp)) {
+        if (pc.uplink === 'R1' && rt.gateway === '10.0.2.2') {
+          if (!hasNatMasquerade(R1, 'ether1')) return { ok: false, hops: [pc.gw, '10.0.2.2'], reason: 'timeout (no srcnat masquerade on ether1)' };
+          pulseLink(['lnk-pc1', 'lnk-pc2', 'lnk-wan']);
+          return { ok: true, hops: [pc.gw, '10.0.2.2', dstIp], rtt: 24 };
+        }
+        return { ok: false, hops: [pc.gw], reason: 'timeout (no internet path)' };
+      }
+
+      // Another PC behind same router (e.g. PC1 -> PC2 across R1 routing)
+      if (samePc && samePc.uplink === pc.uplink) {
+        const otEff = getEffectiveInterface(gwRouter, samePc.uplinkIf);
+        if (routerAllAddrs(gwRouter).some(a => a.interface === otEff && inSubnet(dstIp, a.address))) {
+          pulseLink([pc.name === 'PC1' ? 'lnk-pc1' : 'lnk-pc2', samePc.name === 'PC1' ? 'lnk-pc1' : 'lnk-pc2']);
+          return { ok: true, hops: [pc.gw, dstIp], rtt: 2 };
+        }
+      }
+
+      // R1 <-> R2 routing
+      if (pc.uplink === 'R1' && rt.gateway === '10.10.10.2') {
+        const r1Ok = routerAllAddrs(R1).some(a => a.interface === 'ether4' && a.address.startsWith('10.10.10.1/'));
+        const r2Ok = routerAllAddrs(R2).some(a => a.interface === 'ether1' && a.address.startsWith('10.10.10.2/'));
+        if (!r1Ok || !r2Ok) return { ok: false, hops: [pc.gw], reason: 'R1-R2 link (10.10.10.0/30) not configured' };
+        if (routerHasIp(R2, dstIp)) { pulseLink(['lnk-pc1', 'lnk-r1r2']); return { ok: true, hops: [pc.gw, '10.10.10.2'], rtt: 3 }; }
+        const retRt = getBestRoute(R2, pc.ip);
+        if (!retRt || retRt.gateway !== '10.10.10.1') return { ok: false, hops: [pc.gw, '10.10.10.2'], reason: 'timeout (R2 has no return route to ' + pc.ip + ')' };
+        if (samePc && samePc.uplink === 'R2' && routerAllAddrs(R2).some(a => a.interface === 'ether2' && inSubnet(dstIp, a.address))) {
+          pulseLink(['lnk-pc1', 'lnk-r1r2', 'lnk-pc3']);
+          return { ok: true, hops: [pc.gw, '10.10.10.2', dstIp], rtt: 4 };
+        }
+      }
+      if (pc.uplink === 'R2' && rt.gateway === '10.10.10.1') {
+        const r1Ok = routerAllAddrs(R1).some(a => a.interface === 'ether4' && a.address.startsWith('10.10.10.1/'));
+        const r2Ok = routerAllAddrs(R2).some(a => a.interface === 'ether1' && a.address.startsWith('10.10.10.2/'));
+        if (!r1Ok || !r2Ok) return { ok: false, hops: [pc.gw], reason: 'R1-R2 link not configured' };
+        const retRt = getBestRoute(R1, pc.ip);
+        if (!retRt || retRt.gateway !== '10.10.10.2') return { ok: false, hops: [pc.gw, '10.10.10.1'], reason: 'timeout (R1 has no return route)' };
+        if (samePc && samePc.uplink === 'R1') {
+          pulseLink(['lnk-pc3', 'lnk-r1r2', 'lnk-pc1']);
+          return { ok: true, hops: [pc.gw, '10.10.10.1', dstIp], rtt: 4 };
+        }
+      }
+      return { ok: false, hops: [pc.gw], reason: 'host unreachable' };
+    }
+
+    // Ping from Router (R1 or R2)
+    const r = S.routers[srcId];
+    if (routerHasIp(r, dstIp)) return { ok: true, hops: [dstIp], rtt: 0 };
+    if (isBlockedByFirewall(r, 'output', 'router', dstIp)) return { ok: false, hops: [], reason: 'rejected' };
+
+    const rt = getBestRoute(r, dstIp);
+    if (!rt) return { ok: false, hops: [], reason: 'no route to host' };
+    if (internetIps.includes(dstIp) && srcId === 'R1' && rt.gateway === '10.0.2.2') {
+      pulseLink(['lnk-wan']);
+      return { ok: true, hops: ['10.0.2.2', dstIp], rtt: 22 };
+    }
+    // Check peer router
+    const peerId = srcId === 'R1' ? 'R2' : 'R1';
+    const peer = S.routers[peerId];
+    if (routerHasIp(peer, dstIp) && (rt.gateway === '10.10.10.2' || rt.gateway === '10.10.10.1' || rt.type === 'connected')) {
+      pulseLink(['lnk-r1r2']);
+      return { ok: true, hops: [dstIp], rtt: 2 };
+    }
+    // Check PC directly attached
+    const targetPc = Object.values(S.pcs).find(p => p.ip === dstIp);
+    if (targetPc && targetPc.uplink === srcId) {
+      const effIf = getEffectiveInterface(r, targetPc.uplinkIf);
+      if (routerAllAddrs(r).some(a => a.interface === effIf && inSubnet(dstIp, a.address))) {
+        pulseLink([targetPc.name === 'PC1' ? 'lnk-pc1' : targetPc.name === 'PC2' ? 'lnk-pc2' : 'lnk-pc3']);
+        return { ok: true, hops: [dstIp], rtt: 1 };
+      }
+    }
+    if (targetPc && targetPc.uplink === peerId && rt.type === 'static') {
+      const ret = getBestRoute(peer, srcId === 'R1' ? '10.10.10.1' : '10.10.10.2');
+      if (ret) {
+        pulseLink(['lnk-r1r2', targetPc.name === 'PC3' ? 'lnk-pc3' : 'lnk-pc1']);
+        return { ok: true, hops: [rt.gateway, dstIp], rtt: 3 };
+      }
+    }
+    return { ok: false, hops: [], reason: 'timeout' };
+  }
+
+  function pulseLink(ids) {
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.setAttribute('stroke', '#4ade80');
+      el.classList.add('link-pulse');
+      setTimeout(() => {
+        el.setAttribute('stroke', '#475569');
+        el.classList.remove('link-pulse');
+      }, 1500);
+    });
+  }
+
+  // ===== Output Helpers =====
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function getLogArr(dev) {
+    return dev.startsWith('PC') ? S.pcs[dev].logs : S.routers[dev].logs;
+  }
+  function printLine(dev, html) {
+    const arr = getLogArr(dev);
+    arr.push(html);
+    if (arr.length > 350) arr.shift();
+    if (S.activeDev === dev) renderTerminal();
+  }
+  function initBanners() {
+    ['R1', 'R2'].forEach(id => {
+      const r = S.routers[id];
+      r.logs = [
+        `<span class="t-banner">  MMM      MMM       KKK                          TTTTTTTTTTT      KKK</span>`,
+        `<span class="t-banner">  MMMM    MMMM       KKK                          TTTTTTTTTTT      KKK</span>`,
+        `<span class="t-banner">  MMM MMMM MMM  III  KKK  KKK  RRRRRR     OOOOOO      TTT     III  KKK  KKK</span>`,
+        `<span class="t-banner">  MMM  MM  MMM  III  KKKKK     RRR  RRR  OOO  OOO     TTT     III  KKKKK</span>`,
+        `<span class="t-banner">  MMM      MMM  III  KKK KKK   RRRRRR    OOO  OOO     TTT     III  KKK KKK</span>`,
+        `<span class="t-banner">  MMM      MMM  III  KKK  KKK  RRR  RRR   OOOOOO      TTT     III  KKK  KKK</span>`,
+        `<span class="t-hdr">  MikroTik RouterOS 7.16 (c) 1999-2026       https://www.mikrotik.com/</span>`,
+        `<span class="t-comment">  ${id} Virtual Lab Node ready. Type <span class="t-info">help</span> or open <span class="t-info">Labs</span> drawer for book exercises.</span>`,
+        ``
+      ];
+    });
+    ['PC1', 'PC2', 'PC3'].forEach(id => {
+      const p = S.pcs[id];
+      p.logs = [
+        `<span class="t-info">VPCS Virtual PC Simulator — ${id} (connected to ${p.uplink} ${p.uplinkIf})</span>`,
+        `<span class="t-comment">IP: ${p.ip}/${p.mask}  GW: ${p.gw}  |  Commands: <span class="t-ok">show ip</span>, <span class="t-ok">ip &lt;addr/mask&gt; &lt;gw&gt;</span>, <span class="t-ok">ip dhcp</span>, <span class="t-ok">ping &lt;ip&gt;</span>, <span class="t-ok">trace &lt;ip&gt;</span></span>`,
+        ``
+      ];
+    });
+  }
+
+  function parseKV(str) {
+    const out = {};
+    const re = /([a-zA-Z0-9-]+)=("[^"]*"|\S+)/g;
+    let m;
+    while ((m = re.exec(str))) {
+      out[m[1]] = m[2].replace(/^"|"$/g, '');
+    }
+    return out;
+  }
+
+  function getPrompt(dev) {
+    if (dev.startsWith('PC')) return `${dev}>`;
+    const r = S.routers[dev];
+    return `[${r.user}@${r.identity}] >`;
+  }
+
+  // ===== RouterOS CLI Executor =====
+  function runRouterCmd(dev, raw) {
+    const r = S.routers[dev];
+    const cmd = raw.trim();
+    if (!cmd) return;
+    printLine(dev, `<span class="t-prompt">${esc(getPrompt(dev))}</span> <span class="t-cmd">${esc(cmd)}</span>`);
+
+    const low = cmd.toLowerCase();
+
+    if (low === 'clear') { r.logs = []; renderTerminal(); return; }
+    if (low === 'help' || low === '?') {
+      printLine(dev, `<span class="t-hdr">Supported RouterOS v7 Commands (MTCNA Book Labs):</span>`);
+      printLine(dev, `  /system identity set name=R1 | print | resource print | license print | backup save name=bk`);
+      printLine(dev, `  /export  |  /system reset-configuration`);
+      printLine(dev, `  /interface print  |  /interface bridge add name=bridge-lan | port add bridge=.. interface=..`);
+      printLine(dev, `  /ip address add address=X/Y interface=ether2 | print | remove [find interface=ether2]`);
+      printLine(dev, `  /ip pool add name=.. ranges=.. | print`);
+      printLine(dev, `  /ip dhcp-server add name=.. interface=.. address-pool=.. | network add .. | lease print`);
+      printLine(dev, `  /ip route add dst-address=X/Y gateway=Z | print`);
+      printLine(dev, `  /ip dns set servers=8.8.8.8,8.8.4.4 allow-remote-requests=yes | print`);
+      printLine(dev, `  /ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade | print`);
+      printLine(dev, `  /ip firewall filter add chain=input|forward action=drop|accept .. | print`);
+      printLine(dev, `  /ip firewall address-list add list=.. address=.. | print`);
+      printLine(dev, `  /ip service disable telnet,ftp,www,api,api-ssl | enable .. | print`);
+      printLine(dev, `  /user add name=.. group=full password=.. | disable admin | print`);
+      printLine(dev, `  /queue simple add name=.. target=.. max-limit=.. | print`);
+      printLine(dev, `  /interface wireguard add name=.. listen-port=13231 | print`);
+      printLine(dev, `  /ipv6 address add address=.. interface=.. | print`);
+      printLine(dev, `  /routing ospf instance|area|interface-template add .. | print`);
+      printLine(dev, `  ping &lt;ip&gt;  |  /tool traceroute &lt;ip&gt;`);
+      return;
+    }
+
+    // Ping / Traceroute
+    let m;
+    if ((m = cmd.match(/^\/?(?:tool\s+)?ping\s+(\S+)/i))) {
+      const target = m[1];
+      const res = simulatePing('ROUTER', dev, target);
+      printLine(dev, `  SEQ HOST                                     SIZE TTL TIME       STATUS`);
+      for (let i = 0; i < 4; i++) {
+        if (res.ok) {
+          printLine(dev, `    ${i} ${target.padEnd(40)} 56  64 ${res.rtt + (i % 2)}ms`);
+        } else {
+          printLine(dev, `    ${i} ${target.padEnd(40)}               <span class="t-err">${esc(res.reason)}</span>`);
+        }
+      }
+      printLine(dev, `    sent=4 received=${res.ok ? 4 : 0} packet-loss=${res.ok ? 0 : 100}%`);
+      return;
+    }
+    if ((m = cmd.match(/^\/?(?:tool\s+)?traceroute\s+(\S+)/i))) {
+      const target = m[1];
+      const res = simulatePing('ROUTER', dev, target);
+      printLine(dev, ` # ADDRESS                          LOSS SENT    LAST     AVG`);
+      if (res.ok) {
+        res.hops.forEach((h, idx) => printLine(dev, ` ${idx + 1} ${h.padEnd(32)} 0%      1   ${(idx + 1) * 2}ms    ${(idx + 1) * 2}ms`));
+      } else {
+        printLine(dev, ` 1 ${target.padEnd(32)} <span class="t-err">100%    1   timeout</span>`);
+      }
+      return;
+    }
+
+    // /system
+    if ((m = cmd.match(/^\/system\s+identity\s+set\s+name=(\S+)/i))) {
+      r.identity = m[1];
+      printLine(dev, `<span class="t-ok">identity set to ${esc(r.identity)}</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/system\s+identity\s+print/i.test(cmd)) { printLine(dev, `  name: ${esc(r.identity)}`); return; }
+    if (/^\/system\s+resource\s+print/i.test(cmd)) {
+      printLine(dev, `             uptime: 1h12m04s\n            version: 7.16 (stable)\n      architecture-name: x86_64\n         board-name: CHR Virtual\n          free-memory: 468.2MiB\n         total-memory: 512.0MiB\n                cpu: QEMU Virtual CPU\n           cpu-load: 2%`);
+      return;
+    }
+    if (/^\/system\s+license\s+print/i.test(cmd)) {
+      printLine(dev, `     system-id: LAB-${dev}-01\n         level: free (1 Mbps CHR limit)`);
+      return;
+    }
+    if ((m = cmd.match(/^\/system\s+backup\s+save\s+name=(\S+)/i))) {
+      r.backups.push(m[1] + '.backup');
+      printLine(dev, `<span class="t-ok">Configuration backup saved: ${esc(m[1])}.backup</span>`);
+      return;
+    }
+    if (/^\/system\s+reset-configuration/i.test(cmd)) {
+      const def = freshState().routers[dev];
+      S.routers[dev] = def;
+      printLine(dev, `<span class="t-warn">Router ${dev} reset to lab defaults.</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/export\b/i.test(cmd)) {
+      const lines = [`# 2026-12-29 by RouterOS 7.16`, `/system identity set name=${r.identity}`];
+      r.bridges.forEach(b => lines.push(`/interface bridge add name=${b.name}`));
+      r.wireguard.forEach(w => lines.push(`/interface wireguard add name=${w.name} listen-port=${w.listenPort}`));
+      r.bridgePorts.forEach(p => lines.push(`/interface bridge port add bridge=${p.bridge} interface=${p.interface}`));
+      r.addresses.forEach(a => lines.push(`/ip address add address=${a.address} interface=${a.interface}`));
+      r.pools.forEach(p => lines.push(`/ip pool add name=${p.name} ranges=${p.ranges}`));
+      r.dhcpServers.forEach(s => lines.push(`/ip dhcp-server add name=${s.name} interface=${s.interface} address-pool=${s.pool}`));
+      r.routes.forEach(rt => lines.push(`/ip route add dst-address=${rt.dst} gateway=${rt.gateway}`));
+      r.nat.forEach(n => lines.push(`/ip firewall nat add chain=${n.chain} out-interface=${n.outInterface || ''} action=${n.action}`));
+      r.filter.forEach(f => lines.push(`/ip firewall filter add chain=${f.chain} action=${f.action}${f.comment ? ' comment="' + f.comment + '"' : ''}`));
+      printLine(dev, `<span class="t-info">${esc(lines.join('\n'))}</span>`);
+      return;
+    }
+
+    // /user
+    if ((m = cmd.match(/^\/user\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      if (!kv.name) { printLine(dev, `<span class="t-err">syntax error: name required</span>`); return; }
+      r.users.push({ name: kv.name, group: kv.group || 'read', disabled: false });
+      printLine(dev, `<span class="t-ok">user "${esc(kv.name)}" added (group=${esc(kv.group || 'read')})</span>`);
+      updateAllUI(); return;
+    }
+    if ((m = cmd.match(/^\/user\s+disable\s+(\S+)/i))) {
+      const u = r.users.find(x => x.name === m[1]);
+      if (u) { u.disabled = true; printLine(dev, `<span class="t-ok">user "${esc(m[1])}" disabled</span>`); }
+      else printLine(dev, `<span class="t-err">no such item</span>`);
+      return;
+    }
+    if (/^\/user\s+print/i.test(cmd)) {
+      printLine(dev, `<span class="t-hdr">Flags: X - disabled</span>\n #   NAME            GROUP`);
+      r.users.forEach((u, i) => printLine(dev, ` ${i} ${u.disabled ? '<span class="t-flag">X</span>' : ' '} ${u.name.padEnd(15)} ${u.group}`));
+      return;
+    }
+
+    // /ip service
+    if ((m = cmd.match(/^\/ip\s+service\s+(disable|enable)\s+(.+)/i))) {
+      const isDis = m[1].toLowerCase() === 'disable';
+      m[2].split(',').map(s => s.trim()).forEach(sv => {
+        if (sv in r.services) r.services[sv] = !isDis;
+      });
+      printLine(dev, `<span class="t-ok">services ${isDis ? 'disabled' : 'enabled'}: ${esc(m[2])}</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/ip\s+service\s+print/i.test(cmd)) {
+      const ports = { telnet: 23, ftp: 21, www: 80, ssh: 22, 'www-ssl': 443, api: 8728, winbox: 8291, 'api-ssl': 8729 };
+      printLine(dev, `<span class="t-hdr">Flags: X - disabled</span>\n #   NAME       PORT`);
+      Object.entries(r.services).forEach(([k, en], i) => {
+        printLine(dev, ` ${i} ${en ? ' ' : '<span class="t-flag">X</span>'} ${k.padEnd(10)} ${ports[k]}`);
+      });
+      return;
+    }
+
+    // /interface
+    if (/^\/interface\s+print/i.test(cmd)) {
+      printLine(dev, `<span class="t-hdr">Flags: R - running</span>\n #   NAME            TYPE       MAC-ADDRESS        COMMENT`);
+      let idx = 0;
+      r.interfaces.forEach(it => printLine(dev, ` ${idx++} <span class="t-flag">R</span> ${it.name.padEnd(15)} ether      ${it.mac}  ${esc(it.comment || '')}`));
+      r.bridges.forEach(b => printLine(dev, ` ${idx++} <span class="t-flag">R</span> ${b.name.padEnd(15)} bridge     50:00:00:BR:00:01`));
+      r.wireguard.forEach(w => printLine(dev, ` ${idx++} <span class="t-flag">R</span> ${w.name.padEnd(15)} wg         port:${w.listenPort}`));
+      return;
+    }
+    if ((m = cmd.match(/^\/interface\s+bridge\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      if (!kv.name) { printLine(dev, `<span class="t-err">name required</span>`); return; }
+      if (!r.bridges.some(b => b.name === kv.name)) r.bridges.push({ name: kv.name, stp: kv['protocol-mode'] || 'rstp' });
+      printLine(dev, `<span class="t-ok">bridge "${esc(kv.name)}" created</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/interface\s+bridge\s+print/i.test(cmd)) {
+      printLine(dev, `<span class="t-hdr">Flags: R - running</span>`);
+      if (!r.bridges.length) printLine(dev, `  (none)`);
+      r.bridges.forEach((b, i) => printLine(dev, ` ${i} <span class="t-flag">R</span> name="${esc(b.name)}" protocol-mode=${esc(b.stp)}`));
+      return;
+    }
+    if ((m = cmd.match(/^\/interface\s+bridge\s+port\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      if (!kv.bridge || !kv.interface) { printLine(dev, `<span class="t-err">bridge and interface required</span>`); return; }
+      r.bridgePorts = r.bridgePorts.filter(p => p.interface !== kv.interface);
+      r.bridgePorts.push({ bridge: kv.bridge, interface: kv.interface });
+      printLine(dev, `<span class="t-ok">added ${esc(kv.interface)} to bridge ${esc(kv.bridge)}</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/interface\s+bridge\s+port\s+print/i.test(cmd)) {
+      printLine(dev, ` #   INTERFACE     BRIDGE`);
+      r.bridgePorts.forEach((p, i) => printLine(dev, ` ${i}   ${p.interface.padEnd(13)} ${p.bridge}`));
+      return;
+    }
+
+    // /interface wireguard
+    if ((m = cmd.match(/^\/interface\s+wireguard\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      if (!kv.name) { printLine(dev, `<span class="t-err">name required</span>`); return; }
+      r.wireguard.push({ name: kv.name, listenPort: kv['listen-port'] || '13231', mtu: kv.mtu || '1420' });
+      printLine(dev, `<span class="t-ok">WireGuard interface "${esc(kv.name)}" created (port ${esc(kv['listen-port'] || '13231')})</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/interface\s+wireguard\s+print/i.test(cmd)) {
+      printLine(dev, ` #   NAME          LISTEN-PORT   MTU`);
+      r.wireguard.forEach((w, i) => printLine(dev, ` ${i}   ${w.name.padEnd(13)} ${String(w.listenPort).padEnd(13)} ${w.mtu}`));
+      return;
+    }
+
+    // /ip address
+    if ((m = cmd.match(/^\/ip\s+address\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      if (!kv.address || !kv.interface || !parseCidr(kv.address)) {
+        printLine(dev, `<span class="t-err">invalid address/interface (use address=x.x.x.x/yy interface=ether2)</span>`); return;
+      }
+      r.addresses.push({ address: kv.address, interface: kv.interface });
+      printLine(dev, `<span class="t-ok">added ${esc(kv.address)} on ${esc(kv.interface)}</span>`);
+      updateAllUI(); return;
+    }
+    if ((m = cmd.match(/^\/ip\s+address\s+remove\s+\[find\s+interface=(\S+)\]/i))) {
+      const before = r.addresses.length;
+      r.addresses = r.addresses.filter(a => a.interface !== m[1]);
+      printLine(dev, `<span class="t-ok">removed ${before - r.addresses.length} address(es) on ${esc(m[1])}</span>`);
+      updateAllUI(); return;
+    }
+    if ((m = cmd.match(/^\/ip\s+address\s+remove\s+(\d+)/i))) {
+      const idx = Number(m[1]);
+      if (idx >= 0 && idx < r.addresses.length) { r.addresses.splice(idx, 1); printLine(dev, `<span class="t-ok">removed item ${idx}</span>`); updateAllUI(); }
+      else printLine(dev, `<span class="t-err">no such item</span>`);
+      return;
+    }
+    if (/^\/ip\s+address\s+print/i.test(cmd)) {
+      printLine(dev, `<span class="t-hdr">Flags: D - DYNAMIC</span>\n #   ADDRESS            NETWORK         INTERFACE`);
+      routerAllAddrs(r).forEach((a, i) => {
+        const c = parseCidr(a.address);
+        printLine(dev, ` ${i} ${a.dynamic ? '<span class="t-flag">D</span>' : ' '} ${a.address.padEnd(18)} ${(c ? c.network : '').padEnd(15)} ${a.interface}`);
+      });
+      return;
+    }
+
+    // /ip pool
+    if ((m = cmd.match(/^\/ip\s+pool\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      if (!kv.name || !kv.ranges) { printLine(dev, `<span class="t-err">name and ranges required</span>`); return; }
+      r.pools.push({ name: kv.name, ranges: kv.ranges });
+      printLine(dev, `<span class="t-ok">pool "${esc(kv.name)}" added (${esc(kv.ranges)})</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/ip\s+pool\s+print/i.test(cmd)) {
+      printLine(dev, ` #   NAME            RANGES`);
+      r.pools.forEach((p, i) => printLine(dev, ` ${i}   ${p.name.padEnd(15)} ${p.ranges}`));
+      return;
+    }
+
+    // /ip dhcp-server
+    if ((m = cmd.match(/^\/ip\s+dhcp-server\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      if (!kv.name || !kv.interface || !kv['address-pool']) { printLine(dev, `<span class="t-err">name, interface, address-pool required</span>`); return; }
+      r.dhcpServers.push({ name: kv.name, interface: kv.interface, pool: kv['address-pool'], leaseTime: kv['lease-time'] || '1d', disabled: kv.disabled === 'yes' });
+      printLine(dev, `<span class="t-ok">DHCP server "${esc(kv.name)}" active on ${esc(kv.interface)}</span>`);
+      updateAllUI(); return;
+    }
+    if ((m = cmd.match(/^\/ip\s+dhcp-server\s+network\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      r.dhcpNetworks.push({ address: kv.address || '', gateway: kv.gateway || '', dns: kv['dns-server'] || '8.8.8.8' });
+      printLine(dev, `<span class="t-ok">DHCP network ${esc(kv.address)} added</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/ip\s+dhcp-server\s+lease\s+print/i.test(cmd)) {
+      printLine(dev, `<span class="t-hdr"> #   ADDRESS          MAC-ADDRESS        HOST-NAME   STATUS</span>`);
+      if (!r.dhcpLeases.length) printLine(dev, `  (no active leases — run "ip dhcp" on PC1/PC2)`);
+      r.dhcpLeases.forEach((l, i) => printLine(dev, ` ${i}   ${l.ip.padEnd(16)} ${l.mac}  ${l.host.padEnd(11)} bound`));
+      return;
+    }
+    if (/^\/ip\s+dhcp-server\s+print/i.test(cmd)) {
+      printLine(dev, ` #   NAME          INTERFACE     ADDRESS-POOL   LEASE-TIME`);
+      r.dhcpServers.forEach((s, i) => printLine(dev, ` ${i}   ${s.name.padEnd(13)} ${s.interface.padEnd(13)} ${s.pool.padEnd(14)} ${s.leaseTime}`));
+      return;
+    }
+
+    // /ip dns
+    if ((m = cmd.match(/^\/ip\s+dns\s+set\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      if (kv.servers) r.dns.servers = kv.servers;
+      if (kv['allow-remote-requests']) r.dns.allowRemote = kv['allow-remote-requests'] === 'yes';
+      printLine(dev, `<span class="t-ok">DNS updated (servers=${esc(r.dns.servers)}, allow-remote-requests=${r.dns.allowRemote ? 'yes' : 'no'})</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/ip\s+dns\s+print/i.test(cmd)) {
+      printLine(dev, `                servers: ${esc(r.dns.servers)}\n  allow-remote-requests: ${r.dns.allowRemote ? 'yes' : 'no'}`);
+      return;
+    }
+
+    // /ip route
+    if ((m = cmd.match(/^\/ip\s+route\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      if (!kv['dst-address'] || !kv.gateway) { printLine(dev, `<span class="t-err">dst-address and gateway required</span>`); return; }
+      r.routes.push({ dst: kv['dst-address'], gateway: kv.gateway, distance: Number(kv.distance || 1), comment: kv.comment || '' });
+      printLine(dev, `<span class="t-ok">static route added: ${esc(kv['dst-address'])} via ${esc(kv.gateway)}</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/ip\s+route\s+print/i.test(cmd)) {
+      printLine(dev, `<span class="t-hdr">Flags: D - dynamic; A - active; c - connect, s - static</span>\n #     DST-ADDRESS        GATEWAY          DIST`);
+      let i = 0;
+      routerAllAddrs(r).forEach(a => {
+        const c = parseCidr(a.address);
+        if (c) printLine(dev, ` ${String(i++).padEnd(3)} <span class="t-flag">DAc</span> ${(c.network + '/' + c.mask).padEnd(18)} ${a.interface.padEnd(16)} 0`);
+      });
+      r.routes.forEach(rt => {
+        printLine(dev, ` ${String(i++).padEnd(3)} <span class="t-flag">AS </span> ${rt.dst.padEnd(18)} ${rt.gateway.padEnd(16)} ${rt.distance}`);
+      });
+      return;
+    }
+
+    // /ip firewall nat
+    if ((m = cmd.match(/^\/ip\s+firewall\s+nat\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      r.nat.push({ chain: kv.chain || 'srcnat', outInterface: kv['out-interface'] || '', action: kv.action || 'masquerade', disabled: false, comment: kv.comment || '' });
+      printLine(dev, `<span class="t-ok">NAT rule added: chain=${esc(kv.chain || 'srcnat')} action=${esc(kv.action || 'masquerade')}</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/ip\s+firewall\s+nat\s+print/i.test(cmd)) {
+      printLine(dev, ` #   CHAIN    OUT-IF     ACTION`);
+      r.nat.forEach((n, i) => printLine(dev, ` ${i}   ${n.chain.padEnd(8)} ${(n.outInterface || 'any').padEnd(10)} ${n.action}`));
+      return;
+    }
+
+    // /ip firewall address-list
+    if ((m = cmd.match(/^\/ip\s+firewall\s+address-list\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      if (!kv.list || !kv.address) { printLine(dev, `<span class="t-err">list and address required</span>`); return; }
+      r.addressLists.push({ list: kv.list, address: kv.address, comment: kv.comment || '' });
+      printLine(dev, `<span class="t-ok">added ${esc(kv.address)} to list "${esc(kv.list)}"</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/ip\s+firewall\s+address-list\s+print/i.test(cmd)) {
+      printLine(dev, ` #   LIST              ADDRESS            COMMENT`);
+      r.addressLists.forEach((a, i) => printLine(dev, ` ${i}   ${a.list.padEnd(17)} ${a.address.padEnd(18)} ${esc(a.comment)}`));
+      return;
+    }
+
+    // /ip firewall filter
+    if ((m = cmd.match(/^\/ip\s+firewall\s+filter\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      r.filter.push({
+        chain: kv.chain || 'forward',
+        action: kv.action || 'accept',
+        connState: kv['connection-state'] || '',
+        srcAddress: kv['src-address'] || '',
+        dstAddress: kv['dst-address'] || '',
+        dstAddressList: kv['dst-address-list'] || '',
+        comment: kv.comment || '',
+        disabled: false
+      });
+      printLine(dev, `<span class="t-ok">firewall filter rule added: ${esc(kv.chain || 'forward')} -> ${esc(kv.action || 'accept')}</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/ip\s+firewall\s+filter\s+print/i.test(cmd)) {
+      printLine(dev, ` #   CHAIN     ACTION   COMMENT`);
+      r.filter.forEach((f, i) => printLine(dev, ` ${i}   ${f.chain.padEnd(9)} ${f.action.padEnd(8)} ${esc(f.comment || f.dstAddress || f.connState || '')}`));
+      return;
+    }
+
+    // /queue simple
+    if ((m = cmd.match(/^\/queue\s+simple\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      r.queues.push({ name: kv.name || 'queue', target: kv.target || '', maxLimit: kv['max-limit'] || '0/0' });
+      printLine(dev, `<span class="t-ok">Simple Queue "${esc(kv.name)}" added (${esc(kv['max-limit'])})</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/queue\s+simple\s+print/i.test(cmd)) {
+      printLine(dev, ` #   NAME          TARGET              MAX-LIMIT`);
+      r.queues.forEach((q, i) => printLine(dev, ` ${i}   ${q.name.padEnd(13)} ${q.target.padEnd(19)} ${q.maxLimit}`));
+      return;
+    }
+
+    // /ipv6 address
+    if ((m = cmd.match(/^\/ipv6\s+address\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      r.ipv6Addresses.push({ address: kv.address || '', interface: kv.interface || '', advertise: kv.advertise || 'no' });
+      printLine(dev, `<span class="t-ok">IPv6 address ${esc(kv.address)} added on ${esc(kv.interface)}</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/ipv6\s+address\s+print/i.test(cmd)) {
+      printLine(dev, ` #   ADDRESS                    INTERFACE   ADV`);
+      r.ipv6Addresses.forEach((a, i) => printLine(dev, ` ${i}   ${a.address.padEnd(26)} ${a.interface.padEnd(11)} ${a.advertise}`));
+      return;
+    }
+
+    // /routing ospf
+    if ((m = cmd.match(/^\/routing\s+ospf\s+instance\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      r.ospfInstances.push({ name: kv.name || 'ospf-v2', version: kv.version || '2', routerId: kv['router-id'] || '' });
+      printLine(dev, `<span class="t-ok">OSPF instance "${esc(kv.name)}" created</span>`);
+      updateAllUI(); return;
+    }
+    if (/^\/routing\s+ospf\s+instance\s+print/i.test(cmd)) {
+      r.ospfInstances.forEach((o, i) => printLine(dev, ` ${i}   name=${o.name} version=${o.version} router-id=${o.routerId}`));
+      return;
+    }
+    if ((m = cmd.match(/^\/routing\s+ospf\s+area\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      r.ospfAreas.push({ name: kv.name || 'backbone', instance: kv.instance || 'ospf-v2', areaId: kv['area-id'] || '0.0.0.0' });
+      printLine(dev, `<span class="t-ok">OSPF area "${esc(kv.name)}" added</span>`);
+      updateAllUI(); return;
+    }
+    if ((m = cmd.match(/^\/routing\s+ospf\s+interface-template\s+add\s+(.+)/i))) {
+      const kv = parseKV(m[1]);
+      r.ospfTemplates.push({ area: kv.area || 'backbone', networks: kv.networks || '' });
+      printLine(dev, `<span class="t-ok">OSPF interface-template added (${esc(kv.networks)})</span>`);
+      updateAllUI(); return;
+    }
+
+    printLine(dev, `<span class="t-err">bad command name ${esc(cmd.split(' ')[0])} (type "help" for supported MTCNA commands)</span>`);
+  }
+
+  // ===== VPCS Virtual PC Executor =====
+  function runPcCmd(dev, raw) {
+    const pc = S.pcs[dev];
+    const cmd = raw.trim();
+    if (!cmd) return;
+    printLine(dev, `<span class="t-pc-prompt">${esc(dev)}&gt;</span> <span class="t-cmd">${esc(cmd)}</span>`);
+    const low = cmd.toLowerCase();
+
+    if (low === 'clear') { pc.logs = []; renderTerminal(); return; }
+    if (low === 'help' || low === '?') {
+      printLine(dev, `<span class="t-hdr">VPCS Commands (${dev}):</span>`);
+      printLine(dev, `  show ip                        — Show current IP/Gateway/MAC`);
+      printLine(dev, `  ip 192.168.10.20/24 192.168.10.1 — Set static IP &amp; Gateway`);
+      printLine(dev, `  ip dhcp                        — Request IP from connected Router DHCP`);
+      printLine(dev, `  ping &lt;ip&gt;                      — Ping another PC, Gateway, or 8.8.8.8`);
+      printLine(dev, `  trace &lt;ip&gt;                     — Traceroute hops`);
+      printLine(dev, `  clear                          — Clear screen`);
+      return;
+    }
+    if (low === 'show ip' || low === 'ipconfig') {
+      printLine(dev, `NAME        : ${pc.name}\nIP/MASK     : ${pc.ip}/${pc.mask}\nGATEWAY     : ${pc.gw}\nMAC         : ${pc.mac}\nCONNECTED   : ${pc.uplink} (${pc.uplinkIf})`);
+      return;
+    }
+    if (low === 'ip dhcp') {
+      const r = S.routers[pc.uplink];
+      const effIf = getEffectiveInterface(r, pc.uplinkIf);
+      const srv = r.dhcpServers.find(s => !s.disabled && s.interface === effIf);
+      if (!srv) {
+        printLine(dev, `<span class="t-err">DDD\nCan't find dhcp server on ${pc.uplink} ${effIf}</span>`);
+        return;
+      }
+      const pool = r.pools.find(p => p.name === srv.pool);
+      const net = r.dhcpNetworks[0];
+      if (!pool || !net) {
+        printLine(dev, `<span class="t-err">DHCP pool or network missing on ${pc.uplink}</span>`);
+        return;
+      }
+      const startIp = pool.ranges.split('-')[0].trim();
+      const baseParts = startIp.split('.').map(Number);
+      const existing = r.dhcpLeases.find(l => l.mac === pc.mac);
+      let assigned = existing ? existing.ip : `${baseParts[0]}.${baseParts[1]}.${baseParts[2]}.${baseParts[3] + r.dhcpLeases.length}`;
+      if (!existing) r.dhcpLeases.push({ ip: assigned, mac: pc.mac, host: pc.name });
+      pc.ip = assigned;
+      pc.gw = net.gateway;
+      pc.mask = (net.address.split('/')[1] || '24');
+      printLine(dev, `DDORA IP ${esc(assigned)}/${pc.mask} GW ${esc(pc.gw)}`);
+      printLine(dev, `<span class="t-ok">DHCP lease bound from ${pc.uplink} (${esc(srv.name)})</span>`);
+      updateAllUI(); return;
+    }
+    let m;
+    if ((m = cmd.match(/^ip\s+(\d+\.\d+\.\d+\.\d+)\/(\d+)\s+(\d+\.\d+\.\d+\.\d+)/i))) {
+      pc.ip = m[1]; pc.mask = m[2]; pc.gw = m[3];
+      printLine(dev, `<span class="t-ok">PC1 checking for duplicate address...\n${pc.name} : ${pc.ip} 255.255.255.0 gateway ${pc.gw}</span>`);
+      updateAllUI(); return;
+    }
+    if ((m = cmd.match(/^ping\s+(\S+)/i))) {
+      const dst = m[1];
+      const res = simulatePing('PC', dev, dst);
+      if (res.ok) {
+        for (let i = 0; i < 4; i++) {
+          printLine(dev, `<span class="t-ok">84 bytes from ${esc(dst)} icmp_seq=${i + 1} ttl=63 time=${res.rtt + (i % 2)}.120 ms</span>`);
+        }
+      } else {
+        printLine(dev, `<span class="t-err">${esc(dst)} icmp_seq=1 timeout — ${esc(res.reason)}</span>`);
+      }
+      return;
+    }
+    if ((m = cmd.match(/^trace\s+(\S+)/i))) {
+      const dst = m[1];
+      const res = simulatePing('PC', dev, dst);
+      printLine(dev, `trace to ${esc(dst)}, 8 hops max`);
+      if (res.ok) {
+        res.hops.forEach((h, i) => printLine(dev, ` ${i + 1}  ${esc(h)}   ${(i + 1) * 1.4} ms`));
+      } else {
+        printLine(dev, ` 1  <span class="t-err">* * * (${esc(res.reason)})</span>`);
+      }
+      return;
+    }
+    printLine(dev, `<span class="t-err">Invalid command. Type "help".</span>`);
+  }
+
+  function execCmd(dev, cmd) {
+    const obj = dev.startsWith('PC') ? S.pcs[dev] : S.routers[dev];
+    if (cmd.trim()) {
+      obj.history.unshift(cmd.trim());
+      if (obj.history.length > 50) obj.history.pop();
+      obj.histIdx = -1;
+    }
+    if (dev.startsWith('PC')) runPcCmd(dev, cmd);
+    else runRouterCmd(dev, cmd);
+  }
+
+  // ===== Render Functions =====
+  function renderTerminal() {
+    const out = document.getElementById('termOutput');
+    const logs = getLogArr(S.activeDev);
+    out.innerHTML = logs.map(l => `<div class="term-line">${l}</div>`).join('');
+    out.scrollTop = out.scrollHeight;
+
+    const pl = document.getElementById('promptLabel');
+    pl.textContent = getPrompt(S.activeDev);
+    pl.classList.toggle('pc', S.activeDev.startsWith('PC'));
+  }
+
+  function updateTopology() {
+    const r1 = S.routers.R1;
+    const r2 = S.routers.R2;
+    const r1Lan = r1.addresses.find(a => a.interface === 'ether2' || a.interface === 'bridge-lan');
+    const r2Lan = r2.addresses.find(a => a.interface === 'ether2');
+    document.getElementById('lbl-R1-ip').textContent = r1Lan ? r1Lan.address.split('/')[0] : 'no LAN IP';
+    document.getElementById('lbl-R1-br').textContent = r1.bridges.length ? `bridge: ${r1.bridges[0].name}` : 'RouterOS v7';
+    document.getElementById('lbl-R2-ip').textContent = r2Lan ? r2Lan.address.split('/')[0] : 'no IP';
+    document.getElementById('lbl-PC1-ip').textContent = S.pcs.PC1.ip;
+    document.getElementById('lbl-PC2-ip').textContent = S.pcs.PC2.ip;
+    document.getElementById('lbl-PC3-ip').textContent = S.pcs.PC3.ip;
+
+    ['R1', 'R2', 'PC1', 'PC2', 'PC3'].forEach(id => {
+      const rect = document.getElementById('rect-' + id);
+      if (rect) {
+        const active = S.activeDev === id;
+        rect.setAttribute('stroke', active ? '#4ade80' : (id.startsWith('PC') ? '#38bdf8' : '#4f9cf9'));
+        rect.setAttribute('stroke-width', active ? '2.8' : '1.6');
+      }
+    });
+  }
+
+  function renderDrawer() {
+    const body = document.getElementById('drawerBody');
+    if (drawerTab === 'labs') {
+      const resetHtml = confirmReset
+        ? `<div class="confirm-bar"><span>Lab အားလုံး Reset လုပ်မလား?</span><div style="display:flex;gap:5px;"><button class="mini-btn run" style="background:#991b1b;border-color:#b91c1c;" id="resetYes">Yes</button><button class="mini-btn" id="resetNo">No</button></div></div>`
+        : `<button class="tb-btn" id="resetAllBtn" style="width:100%;justify-content:center;margin-bottom:10px;">Reset Lab Topology</button>`;
+
+      body.innerHTML = resetHtml + LAB_GUIDES.map(lab => `
+        <div class="lab-box">
+          <div class="lab-box-head">
+            <span class="lab-badge">${esc(lab.badge)}</span>
+          </div>
+          <div class="lab-title">${esc(lab.title)}</div>
+          <div class="lab-desc">${esc(lab.desc)}</div>
+          ${lab.steps.map((st, idx) => `
+            <div class="cmd-step">
+              <div class="cmd-step-top">
+                <span class="cmd-dev ${st.dev.startsWith('PC') ? 'pc' : ''}">${st.dev}</span>
+                <div class="cmd-actions">
+                  <button class="mini-btn" data-insert-dev="${st.dev}" data-insert-cmd="${esc(st.cmd)}">Paste</button>
+                  <button class="mini-btn run" data-run-dev="${st.dev}" data-run-cmd="${esc(st.cmd)}">Run ▶</button>
+                </div>
+              </div>
+              <div class="cmd-code">${esc(st.cmd)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+
+      body.querySelectorAll('[data-insert-cmd]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectDevice(btn.dataset.insertDev);
+          document.getElementById('termInput').value = btn.dataset.insertCmd;
+          document.getElementById('termInput').focus();
+          if (window.innerWidth < 1024) closeDrawer();
+        });
+      });
+      body.querySelectorAll('[data-run-cmd]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectDevice(btn.dataset.runDev);
+          execCmd(btn.dataset.runDev, btn.dataset.runCmd);
+          showToast(`Executed on ${btn.dataset.runDev}`);
+        });
+      });
+      const rb = document.getElementById('resetAllBtn');
+      if (rb) rb.addEventListener('click', () => { confirmReset = true; renderDrawer(); });
+      const ry = document.getElementById('resetYes');
+      if (ry) ry.addEventListener('click', () => { S = freshState(); initBanners(); confirmReset = false; updateAllUI(); showToast('Lab Reset Complete'); });
+      const rn = document.getElementById('resetNo');
+      if (rn) rn.addEventListener('click', () => { confirmReset = false; renderDrawer(); });
+    } else {
+      // WinBox Live Status Inspector
+      const r1 = S.routers.R1;
+      const r2 = S.routers.R2;
+      const mkTbl = (hdrs, rows) => rows.length
+        ? `<table class="insp-table"><thead><tr>${hdrs.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+        : `<div class="insp-empty">(none configured)</div>`;
+
+      body.innerHTML = `
+        <div class="insp-sec">
+          <div class="insp-title">R1 IP Addresses</div>
+          ${mkTbl(['ADDRESS', 'IFACE'], routerAllAddrs(r1).map(a => [a.address, a.interface]))}
+        </div>
+        <div class="insp-sec">
+          <div class="insp-title">R1 Routes &amp; NAT</div>
+          ${mkTbl(['DST', 'GATEWAY'], r1.routes.map(rt => [rt.dst, rt.gateway]))}
+          <div style="margin-top:5px;">${mkTbl(['CHAIN', 'OUT-IF', 'ACTION'], r1.nat.map(n => [n.chain, n.outInterface || 'any', n.action]))}</div>
+        </div>
+        <div class="insp-sec">
+          <div class="insp-title">R1 Bridges &amp; Ports</div>
+          ${mkTbl(['IFACE', 'BRIDGE'], r1.bridgePorts.map(p => [p.interface, p.bridge]))}
+        </div>
+        <div class="insp-sec">
+          <div class="insp-title">R1 DHCP &amp; Queues</div>
+          ${mkTbl(['SERVER', 'IFACE', 'POOL'], r1.dhcpServers.map(s => [s.name, s.interface, s.pool]))}
+          <div style="margin-top:5px;">${mkTbl(['QUEUE', 'LIMIT'], r1.queues.map(q => [q.name, q.maxLimit]))}</div>
+        </div>
+        <div class="insp-sec">
+          <div class="insp-title">R2 IP &amp; Routes</div>
+          ${mkTbl(['ADDRESS', 'IFACE'], routerAllAddrs(r2).map(a => [a.address, a.interface]))}
+          <div style="margin-top:5px;">${mkTbl(['DST', 'GATEWAY'], r2.routes.map(rt => [rt.dst, rt.gateway]))}</div>
+        </div>
+        <div class="insp-sec">
+          <div class="insp-title">Virtual PCs</div>
+          ${mkTbl(['PC', 'IP/MASK', 'GW'], Object.values(S.pcs).map(p => [p.name, `${p.ip}/${p.mask}`, p.gw]))}
+        </div>
+      `;
+    }
+  }
+
+  function updateAllUI() {
+    document.querySelectorAll('.dev-tab').forEach(t => t.classList.toggle('active', t.dataset.dev === S.activeDev));
+    renderTerminal();
+    updateTopology();
+    renderDrawer();
+  }
+
+  function selectDevice(dev) {
+    S.activeDev = dev;
+    document.querySelectorAll('.dev-tab').forEach(t => t.classList.toggle('active', t.dataset.dev === dev));
+    renderTerminal();
+    updateTopology();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._id);
+    showToast._id = setTimeout(() => t.classList.remove('show'), 1600);
+  }
+
+  function openDrawer() {
+    if (window.innerWidth >= 1024) {
+      document.getElementById('sideDrawer').classList.toggle('desktop-hidden');
+    } else {
+      document.getElementById('sideDrawer').classList.add('open');
+      document.getElementById('drawerBackdrop').classList.add('open');
+    }
+  }
+  function closeDrawer() {
+    document.getElementById('sideDrawer').classList.remove('open');
+    document.getElementById('drawerBackdrop').classList.remove('open');
+  }
+
+  // ===== Tab Autocomplete =====
+  const ROS_COMP = ['/system identity set name=', '/system resource print', '/interface bridge add name=', '/interface bridge port add bridge=', '/interface print', '/ip address add address=', '/ip address print', '/ip route add dst-address=', '/ip route print', '/ip pool add name=', '/ip dhcp-server add name=', '/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade', '/ip firewall filter add chain=', '/ip service disable telnet,ftp,www,api,api-ssl', '/queue simple add name=', '/ipv6 address add address=', '/routing ospf instance add name=', '/export'];
+  const PC_COMP = ['show ip', 'ip dhcp', 'ping 8.8.8.8', 'ping 192.168.20.10', 'trace 192.168.20.10', 'help', 'clear'];
+
+  function doTabComplete() {
+    const inp = document.getElementById('termInput');
+    const val = inp.value;
+    const pool = S.activeDev.startsWith('PC') ? PC_COMP : ROS_COMP;
+    const match = pool.find(c => c.startsWith(val) && c !== val);
+    if (match) inp.value = match;
+  }
+
+  // ===== Event Bindings =====
+  document.querySelectorAll('.dev-tab').forEach(btn => btn.addEventListener('click', () => selectDevice(btn.dataset.dev)));
+  document.querySelectorAll('.topo-node').forEach(n => n.addEventListener('click', () => {
+    selectDevice(n.dataset.select);
+    showToast(`Switched to ${n.dataset.select}`);
+  }));
+
+  document.getElementById('topoToggleBtn').addEventListener('click', e => {
+    const p = document.getElementById('topoPanel');
+    p.classList.toggle('collapsed');
+    e.currentTarget.classList.toggle('active', !p.classList.contains('collapsed'));
+  });
+  document.getElementById('drawerToggleBtn').addEventListener('click', openDrawer);
+  document.getElementById('drawerCloseBtn').addEventListener('click', () => {
+    if (window.innerWidth >= 1024) document.getElementById('sideDrawer').classList.add('desktop-hidden');
+    else closeDrawer();
+  });
+  document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+
+  document.querySelectorAll('.d-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      drawerTab = tab.dataset.dtab;
+      document.querySelectorAll('.d-tab').forEach(t => t.classList.toggle('active', t === tab));
+      renderDrawer();
+    });
+  });
+
+  document.getElementById('termForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = document.getElementById('termInput');
+    const val = inp.value;
+    inp.value = '';
+    execCmd(S.activeDev, val);
+  });
+
+  document.getElementById('termInput').addEventListener('keydown', e => {
+    const obj = S.activeDev.startsWith('PC') ? S.pcs[S.activeDev] : S.routers[S.activeDev];
+    if (e.key === 'Tab') { e.preventDefault(); doTabComplete(); }
+    else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (obj.histIdx + 1 < obj.history.length) {
+        obj.histIdx++;
+        e.target.value = obj.history[obj.histIdx];
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (obj.histIdx > 0) {
+        obj.histIdx--;
+        e.target.value = obj.history[obj.histIdx];
+      } else {
+        obj.histIdx = -1;
+        e.target.value = '';
+      }
+    }
+  });
+
+  document.querySelectorAll('.qk').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const inp = document.getElementById('termInput');
+      const k = btn.dataset.qk;
+      if (k === 'tab') doTabComplete();
+      else if (k === 'clear' || k === 'help') execCmd(S.activeDev, k);
+      else if (k === 'up') {
+        const obj = S.activeDev.startsWith('PC') ? S.pcs[S.activeDev] : S.routers[S.activeDev];
+        if (obj.histIdx + 1 < obj.history.length) { obj.histIdx++; inp.value = obj.history[obj.histIdx]; }
+      } else if (k === 'down') {
+        const obj = S.activeDev.startsWith('PC') ? S.pcs[S.activeDev] : S.routers[S.activeDev];
+        if (obj.histIdx > 0) { obj.histIdx--; inp.value = obj.history[obj.histIdx]; }
+        else { obj.histIdx = -1; inp.value = ''; }
+      } else {
+        inp.value += k;
+      }
+      inp.focus();
+    });
+  });
+
+  // Boot
+  initBanners();
+  updateAllUI();
+})();
+</script>
+</body>
+</html>
